@@ -20,7 +20,8 @@
     window.dataLayer = window.dataLayer || [];
     var o = { event: event };
     if (params) Object.keys(params).forEach(function (k) { o[k] = params[k]; });
-    window.dataLayer.push(o);
+    window.dataLayer.push(o);                                 // for Tag Manager triggers
+    if (typeof window.gtag === "function") window.gtag("event", event, params || {}); // straight to GA4
   }
 
   // ---------- helpers ----------
