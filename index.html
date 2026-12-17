@@ -6,7 +6,19 @@
   <title>Target Technician Shop · Phone, tablet and laptop repair west of Montréal</title>
   <meta name="description" content="Fast phone, tablet and laptop repair at three shops: Île-Perrot, Vaudreuil-Dorion and Salaberry-de-Valleyfield. Find the shop nearest you and request a repair online.">
   <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Target Technician Shop">
+  <meta property="og:title" content="Target Technician Shop · Phone, tablet and laptop repair">
+  <meta property="og:description" content="Three repair shops west of Montréal: Île-Perrot, Vaudreuil-Dorion and Salaberry-de-Valleyfield. Find the nearest one and request a repair online.">
+  <meta property="og:url" content="https://targettechnician.vercel.app/">
+  <meta property="og:image" content="https://targettechnician.vercel.app/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Target Technician logo, a red target with a gear">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://basemaps.cartocdn.com">
   <link rel="preconnect" href="https://tile.openstreetmap.org">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -18,7 +30,7 @@
   <header class="topbar">
     <div class="wrap topbar__inner">
       <a class="logo" href="#" aria-label="Target Technician Shop, home">
-        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="3" fill="var(--accent)"/></svg>
+        <img src="assets/logo.png" width="32" height="32" alt="">
         <span>Target Technician</span>
       </a>
       <nav class="nav" aria-label="Main">
@@ -182,6 +194,7 @@
   <footer class="footer">
     <div class="wrap footer__inner">
       <div>
+        <img class="footer__logo" src="assets/logo.png" width="40" height="40" alt="">
         <strong>Target Technician Shop</strong>
         <p data-i18n="footer.tag">Repair, upgrade, buy and sell: smartphones, tablets, laptops and more.</p>
         <p><a id="footerEmail" href="#"></a></p>
