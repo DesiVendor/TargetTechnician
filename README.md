@@ -40,9 +40,9 @@ visitor's browser, the key is visible to them: restrict it to your domains in CA
 
 ## Analytics (Google Tag Manager)
 
-The page loads Google Tag Manager container `GTM-PHHJ7QVV` (in `index.html`). Google Analytics 4
-itself is set up inside Tag Manager: add a **Google tag** with your GA4 Measurement ID
-(`G-…`), triggered on **Initialization – All Pages**, then **Submit → Publish**.
+The page loads Google Analytics 4 (`G-184LTM3Z3P`) directly with gtag.js, and also Google Tag
+Manager container `GTM-PHHJ7QVV` for any other tags. **Don't add a GA4 Google tag in Tag
+Manager**, or every visit is counted twice.
 
 Consent: Google Consent Mode v2 starts with analytics and ads cookies **denied**. A banner
 (English/French) asks visitors; their choice is saved in the browser and can be changed from
@@ -58,8 +58,9 @@ The site pushes these events to the `dataLayer` (no names, phones or emails):
 | `click_to_call` | `shop` |
 | `get_directions` | `shop` |
 
-To send one to GA4, add a **Custom Event** trigger with that event name and a **Google
-Analytics: GA4 Event** tag using the same name, with the parameters as Data Layer Variables.
+Each event is sent straight to GA4 as well (via `gtag('event', …)`), so it shows up under
+Reports → Engagement → Events without any Tag Manager setup. Mark `repair_inquiry` and
+`appointment_request` as **key events** in GA4 (Admin → Events) to count them as conversions.
 
 ## Run locally
 
