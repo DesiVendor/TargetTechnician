@@ -1,1 +1,51 @@
 # Target Technician Shop website
+
+A one-page site for Target Technician Shop's three repair shops west of Montréal
+(Île-Perrot, Vaudreuil-Dorion and Salaberry-de-Valleyfield).
+
+- **Interactive map**: tap a shop on the map or in the list to zoom in and see its address, phone, rating and repairs.
+- **Nearest shop**: "Use my location", or type an address or postal code, ranks the shops by distance and preselects the closest one in the form.
+- **Repair request form**: shop, device, brand, model, issue, contact details.
+- **English and French**, following the visitor's browser language, with a toggle.
+
+Plain HTML, CSS and JavaScript, no build step. Leaflet 1.9.4 is vendored in `vendor/leaflet`.
+
+## Edit shop details
+
+All shop facts (addresses, phones, ratings, services) and the review excerpts live in
+`js/data.js`. Copy in both languages is in `js/i18n.js`.
+
+## Repair requests by email
+
+`api/repair-request.js` is a Vercel function that emails each request through
+[Resend](https://resend.com). Set these in the Vercel project's environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `RESEND_API_KEY` | API key from Resend |
+| `REPAIR_TO_EMAIL` | Where requests go, e.g. `technicianshop@gmail.com` |
+| `REPAIR_FROM_EMAIL` | Optional sender on a domain verified in Resend |
+
+Until they are set, submitting the form opens the visitor's own email app with the
+request filled in, addressed to the shop.
+
+## Map tiles (CARTO)
+
+The map uses CARTO's Voyager tiles. To use your CARTO key, add `CARTO_API_KEY` in the
+Vercel project's environment variables and redeploy. The page reads it from
+`/api/config` and requests `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=…`.
+Without it, the page uses CARTO's keyless tile URL. Because tile requests come from the
+visitor's browser, the key is visible to them: restrict it to your domains in CARTO.
+
+## Run locally
+
+```sh
+python3 -m http.server 8080   # then open http://localhost:8080
+```
+
+(The form's email function only runs on Vercel, or locally with `vercel dev`.)
+
+## Third-party services the page calls
+
+- Map tiles: CARTO basemaps (OpenStreetMap data)
+- Address search: OpenStreetMap Nominatim, only when a visitor types an address
