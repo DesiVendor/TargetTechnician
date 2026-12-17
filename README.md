@@ -34,7 +34,8 @@ request filled in, addressed to the shop.
 The map uses CARTO's Voyager tiles. To use your CARTO key, add `CARTO_API_KEY` in the
 Vercel project's environment variables and redeploy. The page reads it from
 `/api/config` and requests `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=…`.
-Without it, the page uses CARTO's keyless tile URL. Because tile requests come from the
+CARTO no longer serves tiles without a key, so without it (or if CARTO refuses the key)
+the page falls back to OpenStreetMap's standard tiles. Because tile requests come from the
 visitor's browser, the key is visible to them: restrict it to your domains in CARTO.
 
 ## Run locally

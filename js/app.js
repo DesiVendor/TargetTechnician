@@ -61,22 +61,28 @@
     attributionControl: true,
   });
   L.control.zoom({ position: "bottomright" }).addTo(map);
-  // Map tiles. With a CARTO key set in Vercel (CARTO_API_KEY), /api/config
-  // returns it and the keyed URL is used; otherwise the keyless one.
-  var ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
-  var tiles = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-    maxZoom: 19, subdomains: "abcd", attribution: ATTRIBUTION,
-  });
+  // Map tiles. CARTO now requires a key: with CARTO_API_KEY set in Vercel,
+  // /api/config returns it and CARTO Voyager tiles are used. Without a key
+  // (local runs, previews without the variable) the map falls back to
+  // OpenStreetMap's standard tiles so it is never blank or watermarked.
+  var OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  function addTiles(cartoKey) {
+    var layer = cartoKey
+      ? L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=" + encodeURIComponent(cartoKey), {
+          maxZoom: 19, attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        })
+      : L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: OSM_ATTR });
+    // If CARTO refuses the key (wrong key or domain not allowed), switch to OSM.
+    var failures = 0;
+    layer.on("tileerror", function () {
+      if (cartoKey && ++failures === 4) { map.removeLayer(layer); addTiles(null); }
+    });
+    layer.addTo(map);
+  }
   fetch("/api/config", { headers: { Accept: "application/json" } })
     .then(function (r) { return r.ok ? r.json() : {}; })
     .catch(function () { return {}; })
-    .then(function (cfg) {
-      if (cfg && cfg.cartoKey) {
-        tiles = L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=" +
-          encodeURIComponent(cfg.cartoKey), { maxZoom: 19, attribution: ATTRIBUTION });
-      }
-      tiles.addTo(map);
-    });
+    .then(function (cfg) { addTiles(cfg && cfg.cartoKey); });
   // Let wheel-zoom work once the person has clicked into the map.
   map.on("focus click", function () { map.scrollWheelZoom.enable(); });
   map.on("blur", function () { map.scrollWheelZoom.disable(); });
