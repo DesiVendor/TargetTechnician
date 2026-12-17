@@ -2,6 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Consent Mode v2: analytics and ads stay off until the visitor accepts (Québec Law 25). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+      analytics_storage: 'denied', functionality_storage: 'granted', security_storage: 'granted',
+      wait_for_update: 500
+    });
+    try {
+      if (localStorage.getItem('tt-consent') === 'granted') {
+        gtag('consent', 'update', { analytics_storage: 'granted' });
+      }
+    } catch (e) {}
+  </script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-PHHJ7QVV');</script>
+  <!-- End Google Tag Manager -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Target Technician Shop · Phone, tablet and laptop repair west of Montréal</title>
   <meta name="description" content="Fast phone, tablet and laptop repair at three shops: Île-Perrot, Vaudreuil-Dorion and Salaberry-de-Valleyfield. Find the shop nearest you and request a repair online.">
@@ -25,6 +47,10 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PHHJ7QVV"
+  height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
   <header class="topbar">
@@ -233,8 +259,16 @@
         </ul>
       </div>
     </div>
-    <p class="wrap fineprint"><span data-i18n="footer.ratings">Ratings from public Google reviews, December 2026.</span> © <span id="year"></span> Target Technician Shop Inc.</p>
+    <p class="wrap fineprint"><button type="button" class="linklike" id="consentOpen" data-i18n="consent.manage">Cookie preferences</button> · <span data-i18n="footer.ratings">Ratings from public Google reviews, December 2026.</span> © <span id="year"></span> Target Technician Shop Inc.</p>
   </footer>
+
+  <div class="consent" id="consent" role="region" aria-label="Cookie preferences" hidden>
+    <p data-i18n="consent.text">We use analytics cookies to see how the site is used and improve it. They stay off unless you accept.</p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost btn--small" id="consentNo" data-i18n="consent.no">Decline</button>
+      <button type="button" class="btn btn--primary btn--small" id="consentYes" data-i18n="consent.yes">Accept</button>
+    </div>
+  </div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="js/data.js"></script>

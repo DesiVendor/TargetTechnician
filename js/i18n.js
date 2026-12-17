@@ -106,6 +106,10 @@ window.TT_I18N = {
     "footer.tag": "Repair, upgrade, buy and sell: smartphones, tablets, laptops and more.",
     "footer.ratings": "Ratings from public Google reviews, December 2026.",
     "footer.follow": "Follow us",
+    "consent.text": "We use analytics cookies to see how the site is used and improve it. They stay off unless you accept.",
+    "consent.yes": "Accept",
+    "consent.no": "Decline",
+    "consent.manage": "Cookie preferences",
     "lang.switch": "Afficher en français",
   },
   fr: {
@@ -214,6 +218,10 @@ window.TT_I18N = {
     "footer.tag": "Réparation, mise à niveau, achat et vente : cellulaires, tablettes, portables et plus.",
     "footer.ratings": "Notes tirées des avis Google publics, décembre 2026.",
     "footer.follow": "Suivez-nous",
+    "consent.text": "Nous utilisons des témoins analytiques pour comprendre l'utilisation du site et l'améliorer. Ils restent désactivés sauf si vous acceptez.",
+    "consent.yes": "Accepter",
+    "consent.no": "Refuser",
+    "consent.manage": "Préférences de témoins",
     "lang.switch": "Show in English",
   },
 };

@@ -38,6 +38,29 @@ CARTO no longer serves tiles without a key, so without it (or if CARTO refuses t
 the page falls back to OpenStreetMap's standard tiles. Because tile requests come from the
 visitor's browser, the key is visible to them: restrict it to your domains in CARTO.
 
+## Analytics (Google Tag Manager)
+
+The page loads Google Tag Manager container `GTM-PHHJ7QVV` (in `index.html`). Google Analytics 4
+itself is set up inside Tag Manager: add a **Google tag** with your GA4 Measurement ID
+(`G-…`), triggered on **Initialization – All Pages**, then **Submit → Publish**.
+
+Consent: Google Consent Mode v2 starts with analytics and ads cookies **denied**. A banner
+(English/French) asks visitors; their choice is saved in the browser and can be changed from
+"Cookie preferences" in the footer. This follows Québec's Law 25 opt-in approach for tracking.
+
+The site pushes these events to the `dataLayer` (no names, phones or emails):
+
+| Event | Parameters |
+| --- | --- |
+| `repair_inquiry` / `appointment_request` | `shop`, `device`, `issues`, `delivery` (`email_sent` or `email_app`) |
+| `find_nearest_shop` | `shop`, `distance_km` |
+| `shop_select` | `shop`, `source` |
+| `click_to_call` | `shop` |
+| `get_directions` | `shop` |
+
+To send one to GA4, add a **Custom Event** trigger with that event name and a **Google
+Analytics: GA4 Event** tag using the same name, with the parameters as Data Layer Variables.
+
 ## Run locally
 
 ```sh
