@@ -61,11 +61,22 @@
     attributionControl: true,
   });
   L.control.zoom({ position: "bottomright" }).addTo(map);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-    maxZoom: 19,
-    subdomains: "abcd",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  }).addTo(map);
+  // Map tiles. With a CARTO key set in Vercel (CARTO_API_KEY), /api/config
+  // returns it and the keyed URL is used; otherwise the keyless one.
+  var ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+  var tiles = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+    maxZoom: 19, subdomains: "abcd", attribution: ATTRIBUTION,
+  });
+  fetch("/api/config", { headers: { Accept: "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : {}; })
+    .catch(function () { return {}; })
+    .then(function (cfg) {
+      if (cfg && cfg.cartoKey) {
+        tiles = L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=" +
+          encodeURIComponent(cfg.cartoKey), { maxZoom: 19, attribution: ATTRIBUTION });
+      }
+      tiles.addTo(map);
+    });
   // Let wheel-zoom work once the person has clicked into the map.
   map.on("focus click", function () { map.scrollWheelZoom.enable(); });
   map.on("blur", function () { map.scrollWheelZoom.disable(); });
