@@ -397,6 +397,31 @@
     box.focus();
   }
 
+  // ---------- intro: trust row and what we fix ----------
+  var FIX_ICONS = {
+    screen: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9 7l3 4-2 2 4 4"/>',
+    battery: '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3M7 12h6"/>',
+    port: '<path d="M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v3"/>',
+    backglass: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="10" cy="7" r="1.5"/><path d="M14 13l-3 5"/>',
+    data: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+    laptop: '<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 19h19"/>',
+  };
+  function renderIntro() {
+    var ratings = shops.map(function (s) { return s.rating; });
+    var total = shops.reduce(function (n, s) { return n + s.reviews; }, 0);
+    var dec = function (v) { return v.toFixed(1).replace(".", state.lang === "fr" ? "," : "."); };
+    $("#trust").innerHTML = [
+      t("trust.rating", { min: dec(Math.min.apply(null, ratings)), max: dec(Math.max.apply(null, ratings)) }),
+      t("trust.reviews", { n: total }),
+      t("trust.shops"),
+      t("trust.sameday"),
+    ].map(function (h) { return "<li>" + h + "</li>"; }).join("");
+    $("#fixes").innerHTML = Object.keys(FIX_ICONS).map(function (k) {
+      return '<li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        FIX_ICONS[k] + "</svg>" + t("fix." + k) + "</li>";
+    }).join("");
+  }
+
   // ---------- reviews & footer ----------
   function renderReviews() {
     var total = shops.reduce(function (n, s) { return n + s.reviews; }, 0);
@@ -444,6 +469,7 @@
     updateShopHint();
     buildIssues();
     renderReviews();
+    renderIntro();
     if (state.user) {
       var c = shopById(state.closest);
       setStatus(t("finder.result", { shop: c.name, km: fmtKm(state.distances[c.id]) }));
