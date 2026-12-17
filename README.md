@@ -73,3 +73,11 @@ python3 -m http.server 8080   # then open http://localhost:8080
 
 - Map tiles: CARTO basemaps (OpenStreetMap data)
 - Address search: OpenStreetMap Nominatim, only when a visitor types an address
+
+## Search engines
+
+`sitemap.xml` and `robots.txt` are served at the site root. The main address is
+`https://www.technicianshop.com/` (the bare domain redirects there), so the
+sitemap and the canonical link use it. Submit
+`https://www.technicianshop.com/sitemap.xml` in Google Search Console. If you add
+pages, add a `<url>` for each to `sitemap.xml`.
