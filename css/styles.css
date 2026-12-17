@@ -5,7 +5,7 @@
   --text: #1d1d1f;
   --muted: #6e6e73;
   --line: #d2d2d7;
-  --accent: #d62828;      /* target red, from the shop's sign */
+  --accent: #e30713;      /* logo red */
   --accent-ink: #b01f1f;  /* 5.9:1 on white, for text and buttons */
   --link: #0066cc;
   --ok: #137a3c;
@@ -61,6 +61,8 @@ p { margin: 0 0 1em; }
 .topbar__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; max-width: none; }
 .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
 .logo:hover { text-decoration: none; }
+.logo img { border-radius: 50%; }
+.footer__logo { margin-bottom: 10px; border-radius: 50%; }
 .nav { display: flex; align-items: center; gap: 22px; font-size: 14px; }
 .nav a:not(.btn) { color: var(--text); }
 .lang { font: inherit; font-size: 13px; font-weight: 600; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; cursor: pointer; color: var(--text); min-width: 40px; min-height: 32px; }
