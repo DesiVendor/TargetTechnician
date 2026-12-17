@@ -14,6 +14,15 @@
     user: null,
   };
 
+  // ---------- analytics (Google Tag Manager dataLayer) ----------
+  // Events carry no personal details: only shop, device, issue and request type.
+  function track(event, params) {
+    window.dataLayer = window.dataLayer || [];
+    var o = { event: event };
+    if (params) Object.keys(params).forEach(function (k) { o[k] = params[k]; });
+    window.dataLayer.push(o);
+  }
+
   // ---------- helpers ----------
   function $(sel, root) { return (root || document).querySelector(sel); }
   function el(tag, attrs, html) {
@@ -201,6 +210,7 @@
 
   function select(id, opts) {
     var s = shopById(id);
+    track("shop_select", { shop: id, source: (opts && opts.from) || "list" });
     setSelected(id);
     var target = [s.lat, s.lng];
     map.flyTo(target, 15, { duration: reduceMotion ? 0 : 1.1, animate: !reduceMotion });
@@ -210,6 +220,17 @@
       if (head && !isNarrow.matches) head.focus({ preventScroll: true });
     }
   }
+
+  // Calls and directions: whichever link on the page is used.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    var href = a.getAttribute("href");
+    var num = href.indexOf("tel:") === 0 ? href.slice(4) : null;
+    var shop = num && shops.filter(function (x) { return x.phone === num; })[0];
+    if (num) track("click_to_call", { shop: shop ? shop.id : "unknown" });
+    else if (href.indexOf("google.com/maps/dir") > -1) track("get_directions", { shop: state.selected || "unknown" });
+  });
 
   // "Request repair here" links anywhere on the page preselect the shop.
   document.addEventListener("click", function (e) {
@@ -235,6 +256,7 @@
     shops.forEach(function (s) { state.distances[s.id] = km(state.user, s); });
     state.closest = shops.slice().sort(function (a, b) { return state.distances[a.id] - state.distances[b.id]; })[0].id;
     var c = shopById(state.closest);
+    track("find_nearest_shop", { shop: c.id, distance_km: Math.round(state.distances[c.id]) });
     showUser(lat, lng);
     setStatus(t("finder.result", { shop: c.name, km: fmtKm(state.distances[c.id]) }));
     setSelected(c.id);
@@ -448,6 +470,9 @@
   }
 
   function done(s, p, how) {
+    track(p.type === "appointment" ? "appointment_request" : "repair_inquiry", {
+      shop: s.id, device: p.device, issues: p.issues.join(", "), delivery: how === "sent" ? "email_sent" : "email_app",
+    });
     form.hidden = true;
     var box = $("#formSuccess");
     var appt = p.type === "appointment";
@@ -552,6 +577,21 @@
     try { localStorage.setItem("tt-lang", state.lang); } catch (e) {}
     applyLang();
   });
+
+  // ---------- consent ----------
+  function setConsent(granted) {
+    try { localStorage.setItem("tt-consent", granted ? "granted" : "denied"); } catch (e) {}
+    if (typeof window.gtag === "function") window.gtag("consent", "update", { analytics_storage: granted ? "granted" : "denied" });
+    $("#consent").hidden = true;
+  }
+  $("#consentYes").addEventListener("click", function () { setConsent(true); });
+  $("#consentNo").addEventListener("click", function () { setConsent(false); });
+  $("#consentOpen").addEventListener("click", function () { $("#consent").hidden = false; $("#consentYes").focus(); });
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("tt-consent"); } catch (e) {}
+    if (!saved) $("#consent").hidden = false;
+  })();
 
   // ---------- start ----------
   renderFooter();
