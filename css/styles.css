@@ -222,7 +222,12 @@ select { appearance: none; -webkit-appearance: none; background-image: url("data
 .footer strong { color: var(--text); }
 .footer__inner { display: grid; grid-template-columns: 1.2fr 2fr auto; gap: 32px; margin-bottom: 24px; }
 .footer__shops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.footer__social { display: flex; flex-direction: column; gap: 8px; }
+.footer__social-title { font-weight: 600; color: var(--text); margin: 0 0 10px; }
+.social { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; }
+.social__link { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: var(--text); border: 1px solid var(--line); transition: background .15s, color .15s, border-color .15s, transform .15s; }
+.social__link:hover { text-decoration: none; transform: translateY(-1px); color: #fff; border-color: transparent; }
+.social__link--fb:hover { background: #1877f2; }
+.social__link--ig:hover { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
 .footer .fineprint { text-align: left; border-top: 1px solid var(--line); padding-top: 18px; }
 @media (max-width: 860px) { .footer__inner, .footer__shops { grid-template-columns: 1fr; } }
 @media (max-width: 420px) { .topbar .btn--small { display: none; } }
