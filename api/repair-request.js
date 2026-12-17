@@ -35,7 +35,12 @@ module.exports = async function handler(req, res) {
   // Spam trap: people never see this field.
   if (body.company) return res.status(200).json({ ok: true });
 
+  const isAppt = body.type === "appointment";
   const r = {
+    type: isAppt ? "appointment" : "inquiry",
+    apptDate: isAppt ? clean(body.apptDate, 10) : "",
+    apptTime: isAppt ? clean(body.apptTime, 5) : "",
+    apptLabel: isAppt ? clean(body.apptLabel, 80) : "",
     shop: SHOPS[body.shop] ? body.shop : null,
     device: clean(body.device, 20),
     brand: clean(body.brand, 60),
@@ -50,6 +55,9 @@ module.exports = async function handler(req, res) {
   if (!r.shop || !r.brand || !r.model || !r.name || r.phone.replace(/\D/g, "").length < 10 || !r.issues.length) {
     return res.status(422).json({ error: "Missing required fields" });
   }
+  if (isAppt && (!/^\d{4}-\d{2}-\d{2}$/.test(r.apptDate) || !/^\d{2}:\d{2}$/.test(r.apptTime))) {
+    return res.status(422).json({ error: "Missing appointment day or time" });
+  }
   if (r.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) {
     return res.status(422).json({ error: "Invalid email" });
   }
@@ -58,7 +66,10 @@ module.exports = async function handler(req, res) {
   const to = process.env.REPAIR_TO_EMAIL;
   if (!key || !to) return res.status(501).json({ error: "Email delivery not configured" });
 
+  const when = isAppt ? r.apptLabel || `${r.apptDate} ${r.apptTime}` : "";
   const lines = [
+    ["Request", isAppt ? "APPOINTMENT" : "Inquiry (call back)"],
+    ...(isAppt ? [["Requested time", `${when} (please confirm with the customer)`]] : []),
     ["Shop", SHOPS[r.shop]],
     ["Device", `${r.device} · ${r.brand} ${r.model}`],
     ["Issue", r.issues.join(", ")],
@@ -81,7 +92,9 @@ module.exports = async function handler(req, res) {
         from: process.env.REPAIR_FROM_EMAIL || "Target Technician website <onboarding@resend.dev>",
         to: to.split(",").map((s) => s.trim()),
         reply_to: r.email || undefined,
-        subject: `Repair request: ${r.brand} ${r.model} · ${r.name}`,
+        subject: isAppt
+          ? `Appointment request: ${when} · ${SHOPS[r.shop].split(" (")[0]} · ${r.brand} ${r.model} · ${r.name}`
+          : `Repair inquiry: ${r.brand} ${r.model} · ${r.name}`,
         text,
         html,
       }),

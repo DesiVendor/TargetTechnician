@@ -316,6 +316,54 @@
   }
 
   var form = $("#repairForm");
+
+  // ----- inquiry vs appointment -----
+  function isAppt() { return form.type.value === "appointment"; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function isoDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function buildTimes() {
+    var sel = $("#apptTime"), cur = sel.value;
+    sel.innerHTML = '<option value="">' + esc(t("form.pickTime")) + "</option>";
+    for (var m = 10 * 60; m <= 17 * 60; m += 30) {
+      var v = pad(Math.floor(m / 60)) + ":" + pad(m % 60);
+      sel.appendChild(el("option", { value: v }, fmtTime(v)));
+    }
+    sel.value = cur;
+  }
+  function fmtTime(v) {
+    var h = +v.slice(0, 2), mm = v.slice(3);
+    if (state.lang === "fr") return h + " h " + mm;
+    return (h % 12 || 12) + ":" + mm + (h < 12 ? " AM" : " PM");
+  }
+  function fmtWhen(dateStr, timeStr, lang) {
+    var p = dateStr.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    var day = d.toLocaleDateString(lang === "fr" ? "fr-CA" : "en-CA", { weekday: "long", month: "long", day: "numeric" });
+    var saved = state.lang; state.lang = lang; var tm = fmtTime(timeStr); state.lang = saved;
+    return day + (lang === "fr" ? " à " : " at ") + tm;
+  }
+  function updateType() {
+    var appt = isAppt();
+    $("#apptFields").hidden = !appt;
+    $("#typeHint").textContent = t(appt ? "type.appointmentHint" : "type.inquiryHint");
+    $("#shopLabel").textContent = t(appt ? "form.shopAppt" : "form.shop");
+    $("#submitBtn").textContent = t(appt ? "form.submitAppt" : "form.submit");
+    $("#apptDate").required = appt;
+    $("#apptTime").required = appt;
+  }
+  (function initDate() {
+    var today = new Date(), max = new Date();
+    max.setDate(max.getDate() + 60);
+    $("#apptDate").min = isoDate(today);
+    $("#apptDate").max = isoDate(max);
+  })();
+  Array.prototype.forEach.call(form.querySelectorAll('input[name="type"]'), function (r) {
+    r.addEventListener("change", updateType);
+  });
+
+  // Clear an error mark as soon as the field is changed.
+  form.addEventListener("input", function (e) { if (e.target.getAttribute("aria-invalid") === "true") e.target.setAttribute("aria-invalid", "false"); });
+  form.addEventListener("change", function (e) { if (e.target.getAttribute("aria-invalid") === "true") e.target.setAttribute("aria-invalid", "false"); });
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var err = $("#formError");
@@ -329,6 +377,14 @@
     });
     var email = $("#email");
     if (email.value && !email.checkValidity()) { email.setAttribute("aria-invalid", "true"); missing.push(t("form.email").toLowerCase()); }
+    var appt = isAppt();
+    var dateIn = $("#apptDate"), timeIn = $("#apptTime");
+    [dateIn, timeIn].forEach(function (i) { i.setAttribute("aria-invalid", "false"); });
+    if (appt) {
+      var badDate = !dateIn.value || dateIn.value < dateIn.min || dateIn.value > dateIn.max;
+      if (badDate) { dateIn.setAttribute("aria-invalid", "true"); missing.unshift(t("form.pickDate")); }
+      if (!timeIn.value) { timeIn.setAttribute("aria-invalid", "true"); missing.splice(badDate ? 1 : 0, 0, t("form.pickSlot")); }
+    }
     var issues = Array.prototype.map.call(form.querySelectorAll('input[name="issue"]:checked'), function (i) { return i.value; });
     if (!issues.length) missing.push(t("form.pickIssue"));
     if (missing.length) {
@@ -340,6 +396,10 @@
 
     var s = shopById($("#shop").value);
     var payload = {
+      type: appt ? "appointment" : "inquiry",
+      apptDate: appt ? dateIn.value : "",
+      apptTime: appt ? timeIn.value : "",
+      apptLabel: appt ? fmtWhen(dateIn.value, timeIn.value, "en") : "",
       shop: s.id,
       device: form.device.value,
       brand: $("#brand").value.trim(),
@@ -365,12 +425,14 @@
       .then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
       .then(function () { done(s, payload, "sent"); })
       .catch(function () { openMail(s, payload); done(s, payload, "mail"); })
-      .then(function () { btn.disabled = false; btn.textContent = t("form.submit"); });
+      .then(function () { btn.disabled = false; updateType(); });
   });
 
   // Fallback while no email service is set up: prefill the customer's own email app.
   function openMail(s, p) {
+    var appt = p.type === "appointment";
     var body = [
+      appt ? "APPOINTMENT REQUEST: " + p.apptLabel : "REPAIR INQUIRY",
       "Shop: " + s.name + " (" + s.street + ")",
       "Device: " + p.device + " · " + p.brand + " " + p.model,
       "Issue: " + p.issues.join(", "),
@@ -379,17 +441,23 @@
       "Name: " + p.name,
       "Phone: " + p.phone,
       p.email ? "Email: " + p.email : "",
-    ].filter(function (l, i) { return l || i === 4; }).join("\n");
-    var subject = "Repair request: " + p.brand + " " + p.model + " (" + s.name + ")";
+    ].filter(function (l, i) { return l || i === 5; }).join("\n");
+    var subject = (appt ? "Appointment request, " + p.apptLabel + ": " : "Repair inquiry: ") +
+      p.brand + " " + p.model + " (" + s.name + ")";
     window.location.href = "mailto:" + DATA.brand.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   }
 
   function done(s, p, how) {
     form.hidden = true;
     var box = $("#formSuccess");
-    $("#successText").textContent = how === "sent"
-      ? t("success.sent", { name: p.name.split(" ")[0], shop: s.name, phone: p.phone })
-      : t("success.mail", { shop: s.name });
+    var appt = p.type === "appointment";
+    var first = p.name.split(" ")[0];
+    $("#formSuccess h3").textContent = t(appt ? "success.apptTitle" : "success.title");
+    $("#successText").textContent = how !== "sent"
+      ? t("success.mail", { shop: s.name })
+      : appt
+        ? t("success.apptSent", { name: first, shop: s.name, when: fmtWhen(p.apptDate, p.apptTime, state.lang), phone: p.phone })
+        : t("success.sent", { name: first, shop: s.name, phone: p.phone });
     var call = $("#successCall");
     call.href = "tel:" + s.phone;
     call.textContent = t("success.call", { shop: s.name, phone: s.phoneDisplay });
@@ -468,6 +536,8 @@
     buildShopSelect();
     updateShopHint();
     buildIssues();
+    buildTimes();
+    updateType();
     renderReviews();
     renderIntro();
     if (state.user) {

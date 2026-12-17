@@ -113,10 +113,31 @@
         <p class="lead" data-i18n="form.lead">Takes about a minute. The shop will reply with a price and a time.</p>
 
         <form id="repairForm" class="card form" novalidate>
+          <fieldset class="field">
+            <legend data-i18n="form.type">What would you like to do?</legend>
+            <div class="segmented segmented--2" role="radiogroup">
+              <label><input type="radio" name="type" value="inquiry" checked><span data-i18n="type.inquiry">Ask a question</span></label>
+              <label><input type="radio" name="type" value="appointment"><span data-i18n="type.appointment">Book an appointment</span></label>
+            </div>
+            <p class="hint" id="typeHint" data-i18n="type.inquiryHint">Get a price or advice. The shop will call you back.</p>
+          </fieldset>
+
           <div class="field">
-            <label for="shop" data-i18n="form.shop">Shop</label>
+            <label for="shop" id="shopLabel" data-i18n="form.shop">Shop</label>
             <select id="shop" name="shop" required></select>
             <p class="hint" id="shopHint"></p>
+          </div>
+
+          <div class="row" id="apptFields" hidden>
+            <div class="field">
+              <label for="apptDate" data-i18n="form.date">Day</label>
+              <input id="apptDate" name="apptDate" type="date">
+            </div>
+            <div class="field">
+              <label for="apptTime" data-i18n="form.time">Time</label>
+              <select id="apptTime" name="apptTime"></select>
+            </div>
+            <p class="hint row__full" data-i18n="form.apptNote">The shop will call or text to confirm your time.</p>
           </div>
 
           <fieldset class="field">
