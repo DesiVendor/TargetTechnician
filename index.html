@@ -31,40 +31,60 @@
   </header>
 
   <main id="main">
-    <!-- 1. Find a shop -->
-    <section class="hero" id="shops" aria-labelledby="heroTitle">
-      <div class="hero__intro">
+    <!-- 1. Intro -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="wrap hero__inner">
         <p class="eyebrow" data-i18n="hero.eyebrow">Phones · Tablets · Laptops</p>
         <h1 id="heroTitle" data-i18n="hero.title">Repair, right around the corner.</h1>
-        <p class="lead" data-i18n="hero.lead">Three shops west of Montréal. Many repairs are done the same day.</p>
-
-        <form class="finder" id="finder" role="search" aria-label="Find the nearest shop">
-          <button type="button" class="btn btn--primary btn--block" id="locateBtn">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06ZM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg>
-            <span data-i18n="finder.locate">Use my location</span>
-          </button>
-          <div class="finder__or" aria-hidden="true"><span data-i18n="finder.or">or</span></div>
-          <label class="sr-only" for="addressInput" data-i18n="finder.label">Your address or postal code</label>
-          <div class="finder__field">
-            <input id="addressInput" name="address" type="text" autocomplete="postal-code" inputmode="text"
-                   placeholder="Address or postal code" data-i18n-placeholder="finder.placeholder">
-            <button type="submit" class="btn btn--ghost" data-i18n="finder.go">Find</button>
-          </div>
-          <p class="finder__status" id="finderStatus" role="status" aria-live="polite"></p>
-        </form>
+        <p class="lead hero__lead" data-i18n="hero.lead">Three shops west of Montréal. Many repairs are done the same day.</p>
+        <div class="hero__cta">
+          <a class="btn btn--primary btn--lg" href="#request" data-i18n="nav.request">Request a repair</a>
+          <a class="btn btn--ghost btn--lg" href="#shops" data-i18n="hero.find">Find a shop near you</a>
+        </div>
+        <ul class="trust" id="trust" aria-label="At a glance"></ul>
       </div>
-
-      <div class="hero__list">
-        <ul class="shoplist" id="shopList" aria-label="Our shops"></ul>
-      </div>
-
-      <div class="hero__map">
-        <div id="map" role="region" aria-label="Map of our three shops" tabindex="-1"></div>
-        <button type="button" class="map-reset" id="mapReset" data-i18n="map.all">Show all shops</button>
+      <div class="wrap">
+        <h2 class="sr-only" data-i18n="fix.title">What we fix</h2>
+        <ul class="fixes" id="fixes"></ul>
       </div>
     </section>
 
-    <!-- 2. How it works -->
+    <!-- 2. Find a shop -->
+    <section class="locator" id="shops" aria-labelledby="shopsTitle">
+      <div class="wrap">
+        <div class="locator__head">
+          <div>
+            <h2 id="shopsTitle" data-i18n="shops.title">Find your nearest shop</h2>
+            <p class="lead" data-i18n="shops.lead">Share your location or enter a postal code. We'll point you to the closest one.</p>
+          </div>
+          <form class="finder" id="finder" role="search" aria-label="Find the nearest shop">
+            <button type="button" class="btn btn--primary" id="locateBtn">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06ZM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg>
+              <span data-i18n="finder.locate">Use my location</span>
+            </button>
+            <label class="sr-only" for="addressInput" data-i18n="finder.label">Your address or postal code</label>
+            <div class="finder__field">
+              <input id="addressInput" name="address" type="text" autocomplete="postal-code" inputmode="text"
+                     placeholder="Address or postal code" data-i18n-placeholder="finder.placeholder">
+              <button type="submit" class="btn btn--ghost" data-i18n="finder.go">Find</button>
+            </div>
+            <p class="finder__status" id="finderStatus" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="locator__grid">
+          <div class="locator__list">
+            <ul class="shoplist" id="shopList" aria-label="Our shops"></ul>
+          </div>
+          <div class="locator__map">
+            <div id="map" role="region" aria-label="Map of our three shops" tabindex="-1"></div>
+            <button type="button" class="map-reset" id="mapReset" data-i18n="map.all">Show all shops</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. How it works -->
     <section class="steps wrap" aria-labelledby="stepsTitle">
       <h2 id="stepsTitle" class="sr-only" data-i18n="steps.title">How it works</h2>
       <ol>
@@ -74,7 +94,7 @@
       </ol>
     </section>
 
-    <!-- 3. Request form -->
+    <!-- 4. Request form -->
     <section class="request" id="request" aria-labelledby="requestTitle">
       <div class="wrap wrap--narrow">
         <h2 id="requestTitle" data-i18n="form.title">Request a repair</h2>
@@ -151,7 +171,7 @@
       </div>
     </section>
 
-    <!-- 4. Reviews -->
+    <!-- 5. Reviews -->
     <section class="reviews wrap" id="reviews" aria-labelledby="reviewsTitle">
       <h2 id="reviewsTitle" data-i18n="reviews.title">What customers say</h2>
       <p class="lead" id="reviewsLead"></p>
